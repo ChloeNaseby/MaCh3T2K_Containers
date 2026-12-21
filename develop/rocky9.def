@@ -4,22 +4,22 @@
 # Apptainer-specific environment handling, self-test and help.
 #
 # Build the Docker image first, then:
-#   docker build -f rocky9.Dockerfile -t rocky9-root .
-#   apptainer build --sandbox rocky9_root/ rocky9.def    # writable directory
-#   apptainer build rocky9_root.sif rocky9.def           # single image file
+#   docker build --ssh default=~/.ssh/id_ed25519 -f rocky9.Dockerfile -t rocky9-T2KMaCh3 .
+#   apptainer build --sandbox rocky9_T2KMaCh3/ rocky9.def    # writable directory
+#   apptainer build rocky9_T2KMaCh3.sif rocky9.def           # single image file
 #
 # Without access to that Docker daemon (e.g. on a cluster), export the image:
-#   docker save rocky9-root:latest -o rocky9-root.tar
+#   docker save rocky9-T2KMaCh3:latest -o rocky9-T2KMaCh3.tar
 # and change the header below to
 #   Bootstrap: docker-archive
-#   From: rocky9-root.tar
+#   From: rocky9-T2KMaCh3.tar
 #
 # Work on external code that persists on the host:
-#   apptainer shell --cleanenv --bind /path/to/code:/work rocky9_root/
+#   apptainer shell --cleanenv --bind /path/to/code:/work rocky9_T2KMaCh3/
 # =============================================================================
 
 Bootstrap: docker-daemon
-From: rocky9-root:latest
+From: rocky9-T2KMaCh3:latest
 
 %environment
     # Apptainer turns Docker ENV into defaults that any host variable of the
