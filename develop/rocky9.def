@@ -1,0 +1,53 @@
+# =============================================================================
+# Apptainer image for HPC use, built from the rocky9.Dockerfile image. All
+# packages and build stages live in the Dockerfile; this only adds the
+# Apptainer-specific environment handling, self-test and help.
+#
+# Build the Docker image first, then:
+#   docker build -f rocky9.Dockerfile -t rocky9-root .
+#   apptainer build --sandbox rocky9_root/ rocky9.def    # writable directory
+#   apptainer build rocky9_root.sif rocky9.def           # single image file
+#
+# Without access to that Docker daemon (e.g. on a cluster), export the image:
+#   docker save rocky9-root:latest -o rocky9-root.tar
+# and change the header below to
+#   Bootstrap: docker-archive
+#   From: rocky9-root.tar
+#
+# Work on external code that persists on the host:
+#   apptainer shell --cleanenv --bind /path/to/code:/work rocky9_root/
+# =============================================================================
+
+Bootstrap: docker-daemon
+From: rocky9-root:latest
+
+%environment
+    # Apptainer turns Docker ENV into defaults that any host variable of the
+    # same name replaces (e.g. LD_LIBRARY_PATH from loaded modules), so set
+    # them again. Keep in sync with ENV in rocky9.Dockerfile.
+    export LANG=C.UTF-8
+    export LC_ALL=C.UTF-8
+    export VIRTUAL_ENV=/opt/venv
+    export ROOTSYS=/opt/root
+    export LD_LIBRARY_PATH=/opt/root/lib
+    export PYTHONPATH=/opt/root/lib
+    export CMAKE_PREFIX_PATH=/opt/root
+
+%test
+    set -e
+
+%help
+    Rocky Linux 9 + ROOT (/opt/root) + Python venv (/opt/venv) with numpy,
+    scipy, matplotlib, pandas, uproot, iminuit; gcc/gdb/valgrind/vim.
+
+    Interactive shell with host code bound to /work (edits persist on host):
+        apptainer shell --cleanenv --bind /path/to/code:/work <image>
+
+    Also bind large inputs/outputs to /data:
+        apptainer shell --cleanenv --bind /path/to/code:/work,/path/to/data:/data <image>
+
+    Run a single command:
+        apptainer exec --cleanenv --bind /path/to/code:/work <image> root -b
+
+    --cleanenv stops host variables (LD_LIBRARY_PATH, PYTHONPATH, modules...)
+    leaking into the container.
